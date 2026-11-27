@@ -158,6 +158,9 @@ import com.zhayi.qookix.compose.pages.SkinRepo
 import com.zhayi.qookix.compose.pages.SkinUiState
 import com.zhayi.qookix.compose.pages.NewsCache
 import com.zhayi.qookix.compose.pages.NewsItemUi
+import com.zhayi.qookix.compose.pages.AnnouncementCache
+import com.zhayi.qookix.compose.pages.AnnouncementUi
+import com.zhayi.qookix.compose.pages.parseAnnouncements
 import com.zhayi.qookix.compose.pages.NewsPage
 import com.zhayi.qookix.compose.pages.NewsUiState
 import com.zhayi.qookix.compose.pages.TasksRepo
@@ -432,11 +435,19 @@ internal fun HomeRoute(
     onOpenInstance: (String) -> Unit,
     pinnedIds: List<String> = emptyList(),
     runningInstanceId: String? = null,
+    /** 打开公告「查看详情」的外链（走系统浏览器）。 */
+    onOpenUrl: (String) -> Unit = {},
 ) {
     // i18n（2026-10-17）：本函数内的错误消息需要 Context
     val context = androidx.compose.ui.platform.LocalContext.current
     // 初始值直接取缓存：切回首页时新闻立刻在，不再「先空着再出现」。
     var news by remember { mutableStateOf(NewsCache.items) }
+    // 公告同理：缓存里可能还有用户已关闭的，初始就按本地记录过滤掉。
+    var announcements by remember {
+        mutableStateOf(
+            AnnouncementCache.items.filter { it.id !in AnnouncementCache.dismissedIds(context) },
+        )
+    }
     val api = remember(bridge) { QookixApi(bridge) }
 
     // 启动状态：正在启动的实例 id（按钮转圈用）、提示消息
@@ -471,6 +482,18 @@ internal fun HomeRoute(
             } else {
                 // 缓存可能比初始值新（并发情况），同步一次
                 news = NewsCache.items
+            }
+            // 云控公告：独立于新闻拉取，一边失败不影响另一边。
+            // 失败静默 —— 公告拉不到就沿用缓存，不该在首页弹错误。
+            if (AnnouncementCache.shouldRefresh()) {
+                bridge.invoke("fetch_announcements", "{}") { r ->
+                    r.onSuccess {
+                        val list = parseAnnouncements(it)
+                        AnnouncementCache.update(list)
+                        val hidden = AnnouncementCache.dismissedIds(context)
+                        announcements = list.filter { a -> a.id !in hidden }
+                    }
+                }
             }
             api.playtimeStats { r ->
                 r.onSuccess { o -> playtimeSeconds = o.optLong("totalSeconds", 0L) }
@@ -547,6 +570,7 @@ internal fun HomeRoute(
                 pinned = instances.filter { it.id in pinnedIds },
                 tasks = tasks,
                 news = news,
+                announcements = announcements,
                 launching = launchingId != null,
                 runningInstanceId = runningInstanceId,
                 playtimeSeconds = playtimeSeconds,
@@ -559,6 +583,11 @@ internal fun HomeRoute(
             launchStage = launchStage,
             launchProgress = launchProgress,
             onCancelTask = { taskId -> api.cancelInstall(taskId) { } },
+            onOpenAnnouncement = { a -> if (a.url.isNotBlank()) onOpenUrl(a.url) },
+            onDismissAnnouncement = { id ->
+                AnnouncementCache.dismiss(context, id)
+                announcements = announcements.filterNot { it.id == id }
+            },
         )
     }
 

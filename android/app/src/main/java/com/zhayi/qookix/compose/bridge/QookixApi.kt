@@ -321,6 +321,10 @@ class QookixApi(private val bridge: RustBridge) {
     /** 官方新闻。 */
     fun fetchNews(onResult: (Result<JSONArray>) -> Unit) = callArr("fetch_news", null, onResult)
 
+    /** 云控公告（CCL 自家服务，桌面端同源）。 */
+    fun fetchAnnouncements(onResult: (Result<JSONArray>) -> Unit) =
+        callArr("fetch_announcements", null, onResult)
+
     // ── 任务 ──────────────────────────────────────────────────────────────
 
     /** 取消一个下载/安装任务。 */

@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">QookiX</string>
-    <string name="main_activity_title">"QookiX Launcher Android"</string>
+    <string name="app_name">CCL</string>
+    <string name="main_activity_title">"CCL Launcher Android"</string>
     <string name="notification_game_running">游戏运行中</string>
     <string name="notification_stop">停止</string>
     <string name="notification_game_running_text">游戏正在后台运行，点按返回</string>
@@ -114,6 +114,7 @@
     <string name="instances_preparing">正在准备游戏文件 · %1$s</string>
     <string name="home_in_progress">进行中</string>
     <string name="home_latest_news">新闻</string>
+    <string name="announcement_detail">查看详情</string>
     <string name="home_playtime">游玩统计</string>
     <string name="home_playtime_hm">累计游玩 %1$d 小时 %2$d 分钟</string>
     <string name="home_playtime_m">累计游玩 %1$d 分钟</string>
@@ -330,8 +331,50 @@
 
     <!-- ── 多人游戏页（MultiplayerPage.kt）── -->
     <string name="multiplayer_tab_servers">我的服务器</string>
+    <!-- ── EasyTier 公共节点标注（EasyTierNodes.kt）── -->
+    <string name="easy_tier_notice_title">使用 EasyTier 公共节点</string>
+    <string name="easy_tier_notice_count">%1$d 个社区节点</string>
+    <string name="easy_tier_notice_more">详情</string>
+    <string name="easy_tier_notice_desc">联机通过 EasyTier 社区公共节点组网（发现 / 中转）。节点由社区成员自愿提供，可能随时下线、限速或更换地址。</string>
+    <string name="easy_tier_node_relay">可中转</string>
+    <string name="easy_tier_node_no_relay">禁中转</string>
+    <string name="easy_tier_node_limited">限速</string>
+    <string name="easy_tier_node_masked">需入群</string>
+    <string name="easy_tier_node_oversea">海外</string>
+    <string name="easy_tier_masked_hint">含 * 的地址需加入 EasyTier 官方 QQ 群（%1$s）获取完整地址。</string>
+    <string name="easy_tier_source">来源：%1$s，更新于 %2$s</string>
+    <string name="easy_tier_live_status">实时状态</string>
+    <string name="easy_tier_close">关闭</string>
+
     <string name="multiplayer_tab_tunnel">陶瓦联机</string>
     <string name="multiplayer_tab_rooms">FRP 联机</string>
+
+    <!-- ── Campfire 联机（内置官方 Android 版） ── -->
+    <string name="multiplayer_tab_campfire">Campfire</string>
+    <string name="campfire_title">Campfire 联机</string>
+    <string name="campfire_desc">官方 Campfire Android 版，与桌面版同一套联机协议。手机、平板与电脑上的玩家可进入同一房间。</string>
+    <string name="campfire_not_installed">尚未安装</string>
+    <string name="campfire_installed_version">已安装 · v%1$s</string>
+    <string name="campfire_bundled_hint">安装包已内置（v%1$s，约 %2$d MB），无需联网下载</string>
+    <string name="campfire_open_hint">房间由 Campfire 建立，邀请码与桌面版通用</string>
+    <string name="campfire_install">安装内置 Campfire</string>
+    <string name="campfire_installing">正在准备安装…</string>
+    <string name="campfire_open">打开 Campfire</string>
+    <string name="campfire_open_failed">无法启动 Campfire，请在桌面或应用列表里手动打开</string>
+    <string name="campfire_install_failed">安装失败：%1$s</string>
+    <string name="campfire_extract_failed">无法解压内置安装包，请检查存储空间后重试</string>
+    <string name="campfire_why_title">为什么是独立应用</string>
+    <string name="campfire_why_body">Android 不允许一个应用运行另一个应用的联机组件。Campfire 需要自己的前台服务与 VPN 通道来建立房间，所以以官方签名的独立应用安装；CCL 负责内置、安装与一键启动。</string>
+    <string name="campfire_rooms_title">CCL 房间大厅</string>
+    <string name="campfire_rooms_refresh">刷新</string>
+    <string name="campfire_rooms_login">登录 CCL 账号后，可以在这里看到好友发布的房间，复制房间码就能加入。</string>
+    <string name="campfire_rooms_empty">大厅里还没有房间</string>
+    <string name="campfire_rooms_meta">房主 %1$s · %2$d/%3$d 人</string>
+    <string name="campfire_rooms_version">版本 %1$s</string>
+    <string name="campfire_rooms_copy">复制房间码</string>
+    <string name="campfire_rooms_copied">已复制 %1$s</string>
+    <string name="campfire_rooms_open">打开 Campfire</string>
+    <string name="campfire_rooms_hint">复制房间码后，在 Campfire 里「加入房间」粘贴即可。</string>
     <string name="multiplayer_frp_title">MohuaFrp</string>
     <string name="multiplayer_frp_desc">内网穿透，将内网穿透到外网</string>
     <string name="multiplayer_frp_open_tunnel">打开 FRP 隧道</string>
@@ -377,26 +420,39 @@
     <string name="multiplayer_leave_failed">暂时无法退出陶瓦房间，请稍后重试</string>
     <string name="multiplayer_player_name">玩家</string>
 
-    <string name="qookix_account_title">QookiX 账号</string>
+    <string name="qookix_account_title">CCL 账号</string>
     <string name="qookix_account_intro">登录后可以查看好友发布的联机房间</string>
     <string name="qookix_account_login">登录</string>
     <string name="qookix_account_signing_in">正在登录…</string>
     <string name="qookix_account_username">用户名或邮箱</string>
     <string name="qookix_account_password">密码</string>
+    <string name="qookix_account_register">还没有账号？注册 CCL 账号</string>
+    <string name="qookix_account_email_login">用邮箱验证码登录</string>
+    <string name="qookix_account_password_login">用密码登录</string>
+    <string name="qookix_account_email_hint">邮箱地址</string>
+    <string name="qookix_account_code_hint">6 位验证码</string>
+    <string name="qookix_account_send_code">发送验证码</string>
+    <string name="qookix_account_resend_in">%1$d 秒后重发</string>
+    <string name="qookix_account_email_sign_in">登录 / 注册</string>
+    <string name="qookix_code_invalid">验证码不正确</string>
+    <string name="qookix_code_expired">验证码已过期，请重新获取</string>
+    <string name="qookix_code_cooldown">发送太频繁，请稍后再试</string>
+    <string name="qookix_code_attempts">错误次数过多，请重新获取验证码</string>
+    <string name="qookix_mail_failed">验证码邮件发送失败，请稍后重试</string>
     <string name="qookix_account_refresh">刷新</string>
-    <string name="qookix_account_logout">退出 QookiX 账号</string>
-    <string name="qookix_account_logout_confirm">要在这台设备上退出 QookiX 账号吗？</string>
+    <string name="qookix_account_logout">退出 CCL 账号</string>
+    <string name="qookix_account_logout_confirm">要在这台设备上退出 CCL 账号吗？</string>
     <string name="qookix_2fa_title">两步验证</string>
     <string name="qookix_2fa_code">动态验证码或恢复码</string>
     <string name="qookix_back_to_login">返回登录</string>
     <string name="qookix_credentials_invalid">用户名、邮箱或密码不正确</string>
     <string name="qookix_2fa_invalid">验证码或恢复码不正确</string>
     <string name="qookix_2fa_expired">验证已过期，请返回并重新登录</string>
-    <string name="qookix_session_expired">QookiX 会话已过期，请重新登录</string>
+    <string name="qookix_session_expired">CCL 账号会话已过期，请重新登录</string>
     <string name="qookix_rate_limited">请求过于频繁，请稍后再试</string>
-    <string name="qookix_network_error">暂时无法连接 QookiX 服务，请检查网络后重试</string>
-    <string name="qookix_email_unverified">请先完成邮箱验证，再登录 QookiX</string>
-    <string name="qookix_request_error">QookiX 请求未完成，请稍后重试</string>
+    <string name="qookix_network_error">暂时无法连接 CCL 账号服务，请检查网络后重试</string>
+    <string name="qookix_email_unverified">请先完成邮箱验证，再登录 CCL 账号</string>
+    <string name="qookix_request_error">CCL 账号请求未完成，请稍后重试</string>
     <string name="qookix_friend_rooms">好友房间</string>
     <string name="qookix_friend_rooms_empty">当前没有可加入的好友房间</string>
     <string name="qookix_friend_room_untitled">未命名房间</string>
@@ -451,6 +507,12 @@
     <string name="qookix_2fa_recovery_remaining">剩余 %1$d 个恢复码</string>
     <string name="qookix_favorite_sync">同步收藏</string>
     <string name="qookix_favorite_sync_hint">与桌面端共用收藏数据。同步会合并两端的收藏，同一项目以本机记录为准。</string>
+    <string name="qookix_prefs_hint">同步操作方式、按键大小、灵敏度等游戏内偏好，不包含账号与存档。恢复后重启游戏生效。</string>
+    <string name="qookix_prefs_upload">上传本机偏好</string>
+    <string name="qookix_prefs_download">从云端恢复</string>
+    <string name="qookix_prefs_uploaded">偏好已上传</string>
+    <string name="qookix_prefs_downloaded">偏好已恢复，重启游戏后生效</string>
+    <string name="qookix_prefs_empty">云端还没有偏好记录</string>
     <string name="qookix_favorite_sync_confirm">要合并本机与云端收藏，并保存合并结果到两边吗？</string>
     <string name="qookix_favorite_import">导入云端收藏</string>
     <string name="qookix_favorite_local_count">本机有 %1$d 项收藏</string>
@@ -464,6 +526,7 @@
     <string name="account_ms_login">添加 Microsoft 账户</string>
     <string name="account_add_skin_server">添加皮肤站账号</string>
     <string name="account_skin_server_littleskin">LittleSkin</string>
+    <string name="account_skin_server_ccl">CCL 账号</string>
     <string name="account_skin_server_custom">自定义皮肤站</string>
     <string name="account_skin_server_url">Yggdrasil API 地址（HTTPS）</string>
     <string name="account_skin_server_username">邮箱或角色名</string>
@@ -473,6 +536,18 @@
     <string name="account_skin_server_remove">要从启动器移除此皮肤站账号吗？</string>
     <string name="account_skin_server_current">%1$s · %2$s</string>
     <string name="account_skin_server_manage">前往皮肤站管理</string>
+    <string name="account_skin_server_use_profile">使用该角色</string>
+    <string name="account_littleskin_brand">LittleSkin 皮肤站</string>
+    <string name="account_ccl_brand">CCL 账号</string>
+    <string name="account_ccl_subtitle">与手机端、电脑端账号互通，可直接当游戏账号登录</string>
+    <string name="account_ccl_login_hint">开启两步验证的账号，请在密码后直接追加 6 位动态码；还没设置密码的账号请先在 CCL 官网设置。</string>
+    <string name="account_littleskin_subtitle">登录后皮肤与披风自动同步</string>
+    <string name="account_littleskin_remember">记住账号</string>
+    <string name="account_littleskin_register">注册账号</string>
+    <string name="account_littleskin_forgot">忘记密码</string>
+    <string name="account_littleskin_website">打开皮肤站</string>
+    <string name="account_littleskin_no_character">该账号还没有角色，请先到皮肤站创建角色</string>
+    <string name="account_littleskin_create_character">去创建角色</string>
     <string name="account_browser_login">在浏览器里完成登录</string>
     <string name="account_code">代码：%1$s</string>
     <string name="account_open">打开</string>
@@ -745,7 +820,7 @@
     <string name="about_github_repo_desc">源码、问题反馈、更新日志</string>
     <string name="about_open">打开 ›</string>
     <string name="about_desktop">桌面版</string>
-    <string name="about_desktop_desc">QookiX Launcher 桌面端（同一套界面体验）</string>
+    <string name="about_desktop_desc">CCL Launcher 桌面端（同一套界面体验）</string>
     <string name="about_learn_more">了解</string>
     <string name="about_disclaimer">启动器本身只是下载与安装工具，不托管任何游戏文件。游戏客户端来自官方渠道，模组/整合包来自 Modrinth、CurseForge 等第三方平台。请确保你拥有 Minecraft 正版授权。</string>
 
@@ -862,7 +937,7 @@
     <string name="settings_storage_location_group">位置</string>
     <string name="settings_storage_game_dir">游戏目录</string>
     <string name="settings_storage_default_dir">默认（应用私有目录）</string>
-    <string name="settings_storage_default_dir_warning">⚠️ 应用私有目录会随卸载或「清除数据」一起删除，实例与存档都会丢失。建议换到外部存储（例如 /sdcard/QookiX）。</string>
+    <string name="settings_storage_default_dir_warning">⚠️ 应用私有目录会随卸载或「清除数据」一起删除，实例与存档都会丢失。建议换到外部存储（例如 /sdcard/CCL）。</string>
     <string name="settings_storage_effective_group">当前生效</string>
     <!-- 组名已是「当前生效」，这里显示的是规范化后的游戏目录，
          原来叫「数据根目录」会让人以为游戏库也放在 SD 卡上 -->
@@ -995,7 +1070,7 @@
     <string name="app_import_layout_empty_path">路径为空</string>
     <string name="app_import_layout_not_found">找不到这个文件</string>
     <string name="app_import_layout_too_large">文件太大了（超过 8MB）</string>
-    <string name="app_import_layout_invalid">请选择有效的 QookiX、ZL2 或 FCL 控制布局文件</string>
+    <string name="app_import_layout_invalid">请选择有效的 CCL、ZL2 或 FCL 控制布局文件</string>
     <string name="app_import_layout_no_supported_buttons">这份布局没有可转换的按键</string>
     <string name="app_import_layout_adjusted">已转换 %1$s 布局。%2$d 个控件或动作已简化或跳过，请在预览中检查。</string>
     <string name="app_import_layout_failed">导入失败</string>
@@ -1145,7 +1220,7 @@
     <string name="lan_sync_upload_packing">正在打包（已处理 %1$d 个文件）</string>
     <string name="lan_sync_upload_done">已发送到电脑</string>
     <string name="lan_sync_upload_failed">发送失败</string>
-    <string name="lan_sync_bad_qr">无法识别的二维码，请确认扫的是 QookiX 桌面端的配对码</string>
+    <string name="lan_sync_bad_qr">无法识别的二维码，请确认扫的是 CCL 桌面端的配对码</string>
     <string name="lan_sync_progress_count">同步中（%1$d/%2$d）</string>
     <string name="lan_sync_all_done">已同步 %1$d 个实例</string>
     <string name="common_retry">重试</string>
@@ -1604,9 +1679,9 @@
     <string name="about_qq_group_desc">加群交流</string>
     <string name="about_afdian">爱发电赞助</string>
     <string name="about_afdian_desc">支持这个项目继续做下去</string>
-    <string name="about_dev_role_author">QookiX Launcher Android 的开发者</string>
+    <string name="about_dev_role_author">CCL Launcher Android 的开发者</string>
     <string name="about_dev_name_contributor">维墨笙</string>
-    <string name="about_dev_role_contributor">QookiX Launcher Android 的协助开发者</string>
+    <string name="about_dev_role_contributor">CCL Launcher Android 的协助开发者</string>
     <string name="about_contributors">社区贡献</string>
     <string name="about_contributors_empty">喵？</string>
     <string name="about_update_downloading">正在下载…%1$.1f / %2$.1f MB</string>

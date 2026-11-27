@@ -681,6 +681,8 @@ fun PageHost(
                     onNavigate(NavDestination.InstanceDetail)
                 },
                 pinnedIds = pinnedIds,
+                // 公告「查看详情」走系统浏览器（与内容中心的 openUrl 同一条路）
+                onOpenUrl = activity?.let { a -> { url: String -> a.openExternalUrl(url) } } ?: {},
             )
 
             // ⚠️ 内容详情与内容中心共用一个分支/一个组合位置：
@@ -764,7 +766,7 @@ fun PageHost(
                     onOpenFiles = { fileBrowserTarget = FileTarget.Server },
                     // 房间码 / 插件目录路径都要能一键复制 ——
                     // 房间码本来就是发给朋友的，不能复制就得手抄
-                    onCopyText = { text -> activity?.copyToClipboard("QookiX", text) },
+                    onCopyText = { text -> activity?.copyToClipboard("CCL", text) },
                     onRegisterToolbar = onRegisterToolbar,
                 )
             }
@@ -1029,7 +1031,7 @@ fun PageHost(
             }
 
 /** 第三方组件与许可证声明（GPL 合规要求，不可省略）。 */
-internal const val THIRD_PARTY_LICENSES = """QookiX Launcher Android 本体
+internal const val THIRD_PARTY_LICENSES = """CCL Launcher Android 本体（基于 QookiX Launcher Android）
   许可证：GPL-3.0
   完整文本：https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -1041,6 +1043,11 @@ Terracotta（联机服务）
   许可证：AGPL-3.0
   说明：作为独立进程（:tunnel）运行，通过 localhost HTTP 交互，
         未与本项目链接，因此其 AGPL 条款不传染本项目。
+
+Campfire Android（内置安装包 assets/Campfire.apk，官方原版未修改）
+  许可证：GPL-3.0
+  说明：以独立应用形式分发，CCL 仅负责内置、安装与启动，未与其链接。
+  源码：https://github.com/Xocio/Campfire
 
 LWJGL / GL4ES / Mesa / SDL
   许可证：MIT / BSD 系

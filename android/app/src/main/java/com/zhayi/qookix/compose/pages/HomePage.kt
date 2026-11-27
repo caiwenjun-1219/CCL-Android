@@ -3,6 +3,12 @@ package com.zhayi.qookix.compose.pages
 import com.zhayi.qookix.compose.theme.QkSpacing
 import com.zhayi.qookix.compose.theme.QkRadius
 
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -91,6 +97,10 @@ fun HomePage(
     /** 启动进度 0f..1f（来自 `launch://progress`）。 */
     launchProgress: Float = 0f,
     onCancelTask: (Long) -> Unit = {},
+    /** 公告「查看详情」：只有带链接的公告才会回调。 */
+    onOpenAnnouncement: (AnnouncementUi) -> Unit = {},
+    /** 用户关闭某条公告（本地记住 id，重进首页不再出现）。 */
+    onDismissAnnouncement: (String) -> Unit = {},
 ) {
     // ── 响应式：横屏左右分栏，竖屏改单列 ────────────────────────────────
     //
@@ -116,6 +126,17 @@ fun HomePage(
                     .verticalScroll(rememberScrollState())
                     .padding(QkSpacing.lg),
             ) {
+                // 云控公告置顶：运营消息（维护 / 版本提醒）比「最近实例」更需要第一眼看到
+                if (state.announcements.isNotEmpty()) {
+                    state.announcements.forEach { a ->
+                        AnnouncementCard(
+                            item = a,
+                            onOpen = { onOpenAnnouncement(a) },
+                            onDismiss = { onDismissAnnouncement(a.id) },
+                        )
+                        Spacer(Modifier.height(QkSpacing.sm))
+                    }
+                }
                 QkAppear(scope = "home", index = 0) {
                     CurrentInstanceCard(
                         inst = state.current,
@@ -200,6 +221,18 @@ fun HomePage(
                 .verticalScroll(rememberScrollState())
                 .padding(QkSpacing.md),
         ) {
+            // 窄屏同样置顶（与宽屏共用同一个卡片实现）
+            if (state.announcements.isNotEmpty()) {
+                state.announcements.forEach { a ->
+                    AnnouncementCard(
+                        item = a,
+                        onOpen = { onOpenAnnouncement(a) },
+                        onDismiss = { onDismissAnnouncement(a.id) },
+                    )
+                    Spacer(Modifier.height(QkSpacing.sm))
+                }
+                Spacer(Modifier.height(QkSpacing.xxs))
+            }
             QkAppear(scope = "home", index = 0) {
                 CurrentInstanceCard(
                     inst = state.current,
@@ -269,6 +302,113 @@ private fun HomeSecondaryContent(
     if (state.playtimeSeconds > 0L) {
         SectionTitle(stringResource(R.string.home_playtime))
         PlaytimeCard(state.playtimeSeconds)
+    }
+}
+
+/**
+ * 云控公告卡片。
+ *
+ * 三条视觉规则：
+ *   - 左侧 4dp 色条 + 图标表达级别（info 主色 / warn 次色 / critical 错误色），
+ *     不靠文案区分，避免「重要」两个字被用户当普通文字略过
+ *   - 正文最多 3 行，长公告靠「查看详情」跳外链，不在首页铺开
+ *   - 右上角关闭只影响本机展示（云端公告仍然有效），下次拉取也不会再弹同 id
+ */
+@Composable
+private fun AnnouncementCard(
+    item: AnnouncementUi,
+    onOpen: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val critical = item.level == "critical"
+    val warn = item.level == "warn"
+    val container = when {
+        critical -> scheme.errorContainer
+        warn -> scheme.secondaryContainer
+        else -> scheme.primaryContainer
+    }
+    val onContainer = when {
+        critical -> scheme.onErrorContainer
+        warn -> scheme.onSecondaryContainer
+        else -> scheme.onPrimaryContainer
+    }
+    val accent = when {
+        critical -> scheme.error
+        warn -> scheme.secondary
+        else -> scheme.primary
+    }
+    val icon = when {
+        critical -> Icons.Filled.Error
+        warn -> Icons.Filled.Warning
+        else -> Icons.Filled.Info
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = container,
+    ) {
+        Row(modifier = Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+            Box(
+                modifier = Modifier
+                    .width(4.dp)
+                    .fillMaxHeight()
+                    .background(accent),
+            )
+            Column(
+                modifier = Modifier.padding(
+                    start = QkSpacing.md,
+                    end = QkSpacing.xxs,
+                    top = QkSpacing.xs,
+                    bottom = QkSpacing.xs,
+                ),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = onContainer,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.common_close),
+                            tint = onContainer.copy(alpha = 0.7f),
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
+                if (item.body.isNotBlank()) {
+                    Text(
+                        text = item.body,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = onContainer.copy(alpha = 0.85f),
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(end = QkSpacing.sm),
+                    )
+                }
+                if (item.url.isNotBlank()) {
+                    TextButton(
+                        onClick = onOpen,
+                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.announcement_detail),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = accent,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -376,6 +516,8 @@ data class HomeUiState(
     val pinned: List<InstanceUi> = emptyList(),
     val tasks: List<TaskUi> = emptyList(),
     val news: List<NewsItemUi> = emptyList(),
+    /** 云控公告（未关闭的），置顶显示。 */
+    val announcements: List<AnnouncementUi> = emptyList(),
     val launching: Boolean = false,
     /** 正在运行的实例 id（launch://state 推送），用于在卡片上显示「运行中」角标。 */
     val runningInstanceId: String? = null,

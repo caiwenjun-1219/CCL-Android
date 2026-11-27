@@ -26,6 +26,7 @@ pub(crate) const HANDLED: &[&str] = &[
     "download_update",
     "install_update",
     "fetch_news",
+    "fetch_announcements",
 ];
 
 /// 下载目标是否落在「游戏目录」或「应用数据目录」之内（审查 A-P2-9）。
@@ -85,6 +86,11 @@ pub(crate) async fn dispatch(cmd: &str, p: &Value) -> Option<String> {
 async fn run(cmd: &str, p: &Value) -> String {
     match cmd {
         "fetch_news" => match fetch_news().await {
+            Ok(v) => ok(v),
+            Err(e) => err(e),
+        },
+        // 云控公告：失败由前端静默（公告不该拖垮首页），这里照常返回错误信封。
+        "fetch_announcements" => match crate::announcements::fetch_announcements().await {
             Ok(v) => ok(v),
             Err(e) => err(e),
         },
