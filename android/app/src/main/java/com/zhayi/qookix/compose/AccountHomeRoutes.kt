@@ -521,10 +521,12 @@ internal fun HomeRoute(
     }
 
     val current = instances.firstOrNull()
-    // 启动公告弹窗：首页第一次拿到公告时弹一条，切页回来不再重复
+    // 启动公告弹窗：首页第一次拿到公告时弹一条，切页回来不再重复。
+    // 取缓存全量而不是 `announcements`（后者已过滤「横幅已关闭」）——
+    // 旧版本只能关横幅，升级后用户仍该看到一次弹窗。
     LaunchedEffect(bridgeReady, announcements) {
         if (!bridgeReady || AnnouncementPopup.shownThisSession) return@LaunchedEffect
-        val first = announcements.firstOrNull() ?: return@LaunchedEffect
+        val first = AnnouncementCache.items.firstOrNull() ?: announcements.firstOrNull() ?: return@LaunchedEffect
         AnnouncementPopup.shownThisSession = true
         popupAnnouncement = first
     }
