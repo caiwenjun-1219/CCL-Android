@@ -115,6 +115,8 @@
     <string name="home_in_progress">进行中</string>
     <string name="home_latest_news">新闻</string>
     <string name="announcement_detail">查看详情</string>
+    <string name="announcement_popup_ok">我知道了</string>
+    <string name="announcement_popup_empty">暂无更多内容</string>
     <string name="home_playtime">游玩统计</string>
     <string name="home_playtime_hm">累计游玩 %1$d 小时 %2$d 分钟</string>
     <string name="home_playtime_m">累计游玩 %1$d 分钟</string>

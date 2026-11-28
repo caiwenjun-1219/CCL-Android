@@ -159,6 +159,8 @@ import com.zhayi.qookix.compose.pages.SkinUiState
 import com.zhayi.qookix.compose.pages.NewsCache
 import com.zhayi.qookix.compose.pages.NewsItemUi
 import com.zhayi.qookix.compose.pages.AnnouncementCache
+import com.zhayi.qookix.compose.pages.AnnouncementPopup
+import com.zhayi.qookix.compose.pages.AnnouncementDialog
 import com.zhayi.qookix.compose.pages.AnnouncementUi
 import com.zhayi.qookix.compose.pages.parseAnnouncements
 import com.zhayi.qookix.compose.pages.NewsPage
@@ -457,6 +459,8 @@ internal fun HomeRoute(
     // 而不是点完按钮一片安静
     var launchStage by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
+    // 启动公告弹窗当前展示的条目（null = 不弹）
+    var popupAnnouncement by remember { mutableStateOf<AnnouncementUi?>(null) }
 
     // 账号列表 —— 启动前必须检查：没有账号时 Rust 侧会直接报错，
     // 与其让用户看到一句技术性错误，不如提前拦住并引导去添加。
@@ -517,6 +521,14 @@ internal fun HomeRoute(
     }
 
     val current = instances.firstOrNull()
+    // 启动公告弹窗：首页第一次拿到公告时弹一条，切页回来不再重复
+    LaunchedEffect(bridgeReady, announcements) {
+        if (!bridgeReady || AnnouncementPopup.shownThisSession) return@LaunchedEffect
+        val first = announcements.firstOrNull() ?: return@LaunchedEffect
+        AnnouncementPopup.shownThisSession = true
+        popupAnnouncement = first
+    }
+
     fun launch(inst: InstanceUi?) {
         when {
             inst == null -> notice = context.getString(R.string.no_instances_hint)
@@ -597,6 +609,19 @@ internal fun HomeRoute(
             title = context.getString(R.string.hint_title),
             body = msg,
             onDismiss = { notice = null },
+        )
+    }
+
+    // 启动公告弹窗：每条只在本进程弹一次，关闭即记为本机已读
+    popupAnnouncement?.let { a ->
+        AnnouncementDialog(
+            item = a,
+            onOpen = { if (a.url.isNotBlank()) onOpenUrl(a.url) },
+            onDismiss = {
+                AnnouncementCache.dismiss(context, a.id)
+                announcements = announcements.filterNot { it.id == a.id }
+                popupAnnouncement = null
+            },
         )
     }
 }

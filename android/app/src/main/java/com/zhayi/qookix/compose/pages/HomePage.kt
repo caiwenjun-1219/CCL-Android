@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,6 +46,7 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -410,6 +412,85 @@ private fun AnnouncementCard(
             }
         }
     }
+}
+
+/**
+ * 启动公告弹窗：每条公告在本次进程里只弹一次，关掉即记为本机已读。
+ *
+ * 与 [AnnouncementCard] 用同一套级别配色，避免「卡片是红的、弹窗是蓝的」。
+ * 正文可滚动 —— 公告可能很长，截断成 3 行会让用户看不到重点。
+ */
+@Composable
+fun AnnouncementDialog(
+    item: AnnouncementUi,
+    onOpen: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val critical = item.level == "critical"
+    val warn = item.level == "warn"
+    val container = when {
+        critical -> scheme.errorContainer
+        warn -> scheme.secondaryContainer
+        else -> scheme.primaryContainer
+    }
+    val onContainer = when {
+        critical -> scheme.onErrorContainer
+        warn -> scheme.onSecondaryContainer
+        else -> scheme.onPrimaryContainer
+    }
+    val accent = when {
+        critical -> scheme.error
+        warn -> scheme.secondary
+        else -> scheme.primary
+    }
+    val icon = when {
+        critical -> Icons.Filled.Error
+        warn -> Icons.Filled.Warning
+        else -> Icons.Filled.Info
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(icon, contentDescription = null, tint = accent) },
+        title = {
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 320.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                Text(
+                    text = item.body.ifBlank { stringResource(R.string.announcement_popup_empty) },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.announcement_popup_ok), color = accent)
+            }
+        },
+        dismissButton = if (item.url.isNotBlank()) {
+            {
+                TextButton(onClick = onOpen) {
+                    Text(stringResource(R.string.announcement_detail), color = accent)
+                }
+            }
+        } else {
+            null
+        },
+        containerColor = container,
+        iconContentColor = accent,
+        titleContentColor = onContainer,
+        textContentColor = onContainer.copy(alpha = 0.85f),
+    )
 }
 
 /** 首页游玩统计卡（总时长）。 */

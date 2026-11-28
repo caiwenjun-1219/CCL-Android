@@ -48,6 +48,16 @@ fun parseAnnouncements(json: String): List<AnnouncementUi> {
 }
 
 /**
+ * 本次进程是否已经弹过启动公告。
+ *
+ * 首页会随导航重建（remember 失效），但弹窗只该在「打开 App 后第一次进首页」
+ * 出现一次；用进程级标记而不是本地存储，下次启动仍能提醒新公告。
+ */
+internal object AnnouncementPopup {
+    var shownThisSession: Boolean = false
+}
+
+/**
  * 公告的进程级缓存 + 本地「已关闭」记录。
  *
  * 缓存理由同 [NewsCache]：切页会重建 HomeRoute，没缓存的话公告每次都要等一次
