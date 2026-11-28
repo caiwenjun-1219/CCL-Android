@@ -1,4 +1,4 @@
-# QookiX Launcher Android {{VERSION}}
+# CCL 安卓版 {{VERSION}}
 
 发布于 {{DATE}} · [完整提交记录]({{CHANGELOG}})
 
@@ -16,7 +16,7 @@
 
 ## 安装
 
-1. 下载对应架构的安装包：`QookiX-Launcher-Android-{{VERSION}}-arm64.apk`（绝大多数手机）或 `-x86_64.apk`（模拟器 / 平板）
+1. 下载对应架构的安装包：`CCL-{{VERSION_PLAIN}}-android-arm64.apk`（绝大多数手机）或 `CCL-{{VERSION_PLAIN}}-android-x86_64.apk`（模拟器 / 平板）
 2. 从旧版本升级可直接覆盖安装（同一签名）；若之前装的是 debug 版，请先卸载
 3. 首次启动需联网下载 Java 运行时与游戏文件
 
@@ -35,5 +35,5 @@
 
 ## 反馈
 
-遇到问题请到 [Issues](https://github.com/QookiX/QookiX-Launcher-Android/issues) 反馈，
+遇到问题请到 [Issues](https://github.com/caiwenjun-1219/CCL-Android/issues) 反馈，
 并附上机型、Android 版本、渲染后端与日志（实例页 → 日志）。

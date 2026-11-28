@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        先看一眼 [KNOWN_ISSUES.md](https://github.com/QookiX/QookiX-Launcher-Android/blob/master/KNOWN_ISSUES.md)，
+        先看一眼 [KNOWN_ISSUES.md](https://github.com/caiwenjun-1219/CCL-Android/blob/master/KNOWN_ISSUES.md)，
         有些问题（16 KB 页设备、CurseForge 需要自配 Key、陶瓦联机与系统 VPN 冲突）在那里已有说明。
 
         **没有日志的崩溃类问题基本无法定位** —— 下面是取日志的方法：

@@ -23,7 +23,7 @@ if (!tag || !output) {
   )
 }
 
-const repo = process.env.GITHUB_REPOSITORY || 'QookiX/QookiX-Launcher-Android'
+const repo = process.env.GITHUB_REPOSITORY || 'caiwenjun-1219/CCL-Android'
 const ver = tag.replace(/^v/, '')
 const date = new Date().toISOString().slice(0, 10)
 const commitsUrl = `https://github.com/${repo}/commits/${tag}`
@@ -125,7 +125,7 @@ try {
   template = fs.readFileSync(templatePath, 'utf8')
 } catch {
   template = [
-    '# QookiX Launcher Android {{VERSION}}',
+    '# CCL 安卓版 {{VERSION}}',
     '',
     '发布于 {{DATE}} · [完整提交记录]({{CHANGELOG}})',
     '',
@@ -136,6 +136,7 @@ try {
 
 let body = template
   .replace(/\{\{VERSION\}\}/g, tag)
+  .replace(/\{\{VERSION_PLAIN\}\}/g, tag.replace(/^v/, ''))
   .replace(/\{\{DATE\}\}/g, date)
   .replace(/\{\{CHANGELOG\}\}/g, commitsUrl)
 

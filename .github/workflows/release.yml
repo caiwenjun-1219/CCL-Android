@@ -262,10 +262,13 @@ jobs:
         run: |
           mkdir -p dist
           TAG="${GITHUB_REF_NAME}"
+          # 产物名与桌面端 / 更新服务保持同一套 CCL 命名（去掉 tag 的 v 前缀），
+          # 这样登记更新时可以直接引用 CI 产物，不用再改名。
+          VERSION="${TAG#v}"
           cp android/app/build/outputs/apk/arm64/release/app-arm64-release.apk \
-             "dist/QookiX-Launcher-Android-${TAG}-arm64.apk"
+             "dist/CCL-${VERSION}-android-arm64.apk"
           cp android/app/build/outputs/apk/x86_64/release/app-x86_64-release.apk \
-             "dist/QookiX-Launcher-Android-${TAG}-x86_64.apk"
+             "dist/CCL-${VERSION}-android-x86_64.apk"
           # 同时给出校验值，方便用户核对下载完整性
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh dist
