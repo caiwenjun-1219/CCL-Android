@@ -510,7 +510,7 @@ private fun InstanceListSection(
                 )
                 if (deviceInfo.version.isNotBlank()) {
                     Text(
-                        "QookiX ${deviceInfo.version}",
+                        "CCL ${deviceInfo.version}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

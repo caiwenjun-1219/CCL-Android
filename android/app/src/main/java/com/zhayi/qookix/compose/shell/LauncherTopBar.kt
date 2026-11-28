@@ -88,7 +88,7 @@ internal fun LauncherTopBar(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (current == NavDestination.Browse || (titleContent == null && barResolvedTitle.isNotEmpty())) {
                     Text(
-                        text = "QookiX",
+                        text = "CCL",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,

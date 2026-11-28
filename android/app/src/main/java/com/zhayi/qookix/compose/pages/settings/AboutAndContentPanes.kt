@@ -117,7 +117,7 @@ fun AboutPane(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(
-                        text = "QookiX Launcher Android",
+                        text = "CCL Launcher Android",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -226,7 +226,7 @@ fun AboutPane(
         // ── 许可证 ────────────────────────────────────────────────────
         SettingsGroup(stringResource(R.string.about_this_project)) {
             SettingsRow(
-                title = "QookiX Launcher Android",
+                title = "CCL Launcher Android",
                 subtitle = "GNU General Public License v3.0",
                 onClick = { onOpenUrl?.invoke("https://github.com/QookiX/QookiX-Launcher-Android/blob/master/LICENSE") },
                 showDivider = true,

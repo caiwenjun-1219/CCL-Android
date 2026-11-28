@@ -758,6 +758,8 @@ internal fun MultiplayerRoute(
         onOpenFrp = { onNavigate(NavDestination.Frp) },
         onOpenFrpRooms = { onNavigate(NavDestination.FrpRooms) },
         onRetry = { reload() },
+        // EasyTier 节点监控页：宿主直接 startActivity，比绕 Rust opener 稳
+        onOpenUrl = { url -> (context as? ComposeMainActivity)?.openExternalUrl(url) },
         tunnelContent = { TerracottaRoomPage(tunnel) },
         friendRoomsContent = {
             QookixFriendRoomsPage(

@@ -87,18 +87,28 @@ fun MultiplayerPage(
     onPingServer: (String, (Result<String>) -> Unit) -> Unit = { _, _ -> },
     /** 列表读取失败时的重试（错误态必须有出口，否则用户只能杀进程）。 */
     onRetry: () -> Unit = {},
+    /** 打开外部链接（EasyTier 节点监控页）。 */
+    onOpenUrl: (String) -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         QkTabRow(
             labels = listOf(
                 stringResource(R.string.multiplayer_tab_servers),
                 stringResource(R.string.multiplayer_tab_tunnel),
+                stringResource(R.string.multiplayer_tab_campfire),
                 stringResource(R.string.qookix_friend_rooms),
                 stringResource(R.string.multiplayer_tab_rooms),
             ),
             selectedIndex = state.tab.ordinal,
             onSelect = { onTabChange(MultiplayerTab.entries[it]) },
         )
+
+        // 联机类 tab（陶瓦联机 / 好友房间）标注组网用的是 EasyTier 社区公共节点。
+        // 陶瓦联机底层就是 EasyTier，节点决定了「能否互相发现 / 能否中转」，
+        // 但节点是社区提供的，随时会挂 —— 用户得知道去哪个页面看状态。
+        if (state.tab == MultiplayerTab.Tunnel || state.tab == MultiplayerTab.FriendRooms) {
+            EasyTierNodesNotice(onOpenUrl = onOpenUrl)
+        }
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             QkTabContent(
@@ -118,6 +128,8 @@ fun MultiplayerPage(
                         onRetry = onRetry,
                     )
                     MultiplayerTab.Tunnel -> tunnelContent()
+                    // Campfire 是官方独立应用，CCL 只做内置安装与启动（见 CampfirePage）
+                    MultiplayerTab.Campfire -> CampfirePage()
                     MultiplayerTab.FriendRooms -> friendRoomsContent()
                     // FRP 房间是独立页面（内容多），这里只放入口卡片 ——
                     // 与旧版一致：联机类功能都从多人页进，但房间有自己的完整页面。
@@ -404,6 +416,7 @@ internal fun ServerCard(
 enum class MultiplayerTab {
     Servers,
     Tunnel,
+    Campfire,
     FriendRooms,
     FrpRooms,
 }

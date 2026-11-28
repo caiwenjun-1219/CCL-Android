@@ -98,6 +98,8 @@ const env = {
   [`CC_${abi.rust.replace(/-/g, "_")}`]: cc,
   [`CXX_${abi.rust.replace(/-/g, "_")}`]: cc.replace(/(-clang)$/, "-clang++"),
   [`AR_${abi.rust.replace(/-/g, "_")}`]: join(bin, process.platform === "win32" ? "llvm-ar.exe" : "llvm-ar"),
+  // rustc 自己不会读 CC_*，不显式指定就会去找宿主机的 `cc` 然后报 "linker `cc` not found"
+  [`CARGO_TARGET_${abi.rust.toUpperCase().replace(/-/g, "_")}_LINKER`]: cc,
   // 16KB 页对齐：本地也需要（CI 由 release.yml 的 CARGO_TARGET_*_RUSTFLAGS 提供）
   [`CARGO_TARGET_${abi.rust.toUpperCase().replace(/-/g, "_")}_RUSTFLAGS`]:
     "-C link-arg=-Wl,-z,max-page-size=16384",

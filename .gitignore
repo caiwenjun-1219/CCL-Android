@@ -150,3 +150,6 @@ __pycache__/
 /docs/*
 !/docs/adr/
 !/docs/pojav-ingame-port.md
+
+# 本地签名密钥（绝不入库）
+.signing/

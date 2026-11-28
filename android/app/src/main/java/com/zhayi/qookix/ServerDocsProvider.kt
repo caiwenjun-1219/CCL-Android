@@ -179,7 +179,7 @@ class ServerDocsProvider : DocumentsProvider() {
         Root.COLUMN_ROOT_ID -> row.add(ROOT_ID)
         // 根的「文档 id」按约定与根 id 相同（不能带冒号，否则 getRootId 解析出的不是本根）
         Root.COLUMN_DOCUMENT_ID -> row.add(ROOT_ID)
-        Root.COLUMN_TITLE -> row.add("QookiX 服务器")
+        Root.COLUMN_TITLE -> row.add("CCL 服务器")
         Root.COLUMN_SUMMARY -> row.add("服务器文件：世界、配置、插件与模组")
         Root.COLUMN_FLAGS -> row.add(
           Root.FLAG_LOCAL_ONLY or Root.FLAG_SUPPORTS_CREATE or Root.FLAG_SUPPORTS_IS_CHILD,

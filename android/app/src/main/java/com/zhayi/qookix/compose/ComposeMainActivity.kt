@@ -1120,7 +1120,7 @@ class ComposeMainActivity : ComponentActivity() {
     fun writeClipboardText(text: String): String = try {
         val cm = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
             ?: return getString(R.string.app_clipboard_unavailable)
-        cm.setPrimaryClip(android.content.ClipData.newPlainText("QookiX", text))
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("CCL", text))
         ""
     } catch (e: Throwable) { e.message ?: e.toString() }
 

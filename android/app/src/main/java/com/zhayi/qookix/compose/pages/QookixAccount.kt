@@ -34,9 +34,14 @@ internal data class QookixFriendRoom(
     val title: String,
     val owner: String,
     val version: String,
+    val players: Int = 1,
+    val maxPlayers: Int = 8,
+    val motd: String = "",
 )
 
 internal data class QookixFriendRooms(val rooms: List<QookixFriendRoom>, val hasMore: Boolean)
+
+internal const val CCL_ACCOUNT_BASE = "https://zh.ccl.caiwenjun.top"
 
 private class QookixServiceError(val code: String, val status: Int = 0) : IOException()
 
@@ -47,12 +52,16 @@ internal fun qookixErrorText(context: Context, error: Throwable): String =
             "invalid_two_factor_code" -> R.string.qookix_2fa_invalid
             "challenge_expired", "invalid_challenge" -> R.string.qookix_2fa_expired
             "not_logged_in" -> R.string.qookix_session_expired
-            "rate_limited" -> R.string.qookix_rate_limited
             "network_error" -> R.string.qookix_network_error
             "email_not_verified", "email_unverified" -> R.string.qookix_email_unverified
             "invalid_email" -> R.string.qookix_email_invalid
             "invalid_old_password" -> R.string.qookix_old_password_invalid
             "invalid_nickname" -> R.string.qookix_nickname_invalid
+            "invalid_code" -> R.string.qookix_code_invalid
+            "code_expired" -> R.string.qookix_code_expired
+            "code_cooldown", "rate_limited" -> R.string.qookix_code_cooldown
+            "code_attempts_exceeded" -> R.string.qookix_code_attempts
+            "mail_failed" -> R.string.qookix_mail_failed
             else -> R.string.qookix_request_error
         },
     )
@@ -85,6 +94,27 @@ internal class QookixAccount(context: Context) {
         val data = request(
             "/auth/login",
             JSONObject().put("login", login.trim()).put("password", password),
+        )
+        if (data.optBoolean("two_factor_required")) {
+            data.optText("challenge_token")?.takeIf { it.isNotBlank() }
+                ?: throw QookixServiceError("invalid_response")
+        } else {
+            finishLogin(data)
+            null
+        }
+    }
+
+    /** 发送邮箱验证码。注册与登录共用，未注册的邮箱在验证后自动建号。 */
+    suspend fun requestEmailCode(email: String) = withSession {
+        request("/auth/email/code", JSONObject().put("email", email.trim().lowercase()))
+        Unit
+    }
+
+    /** 邮箱验证码登录；返回两步验证挑战，或登录完成时返回 null。 */
+    suspend fun loginWithEmailCode(email: String, code: String): String? = withSession {
+        val data = request(
+            "/auth/email/verify",
+            JSONObject().put("email", email.trim().lowercase()).put("code", code.trim()),
         )
         if (data.optBoolean("two_factor_required")) {
             data.optText("challenge_token")?.takeIf { it.isNotBlank() }
@@ -159,6 +189,32 @@ internal class QookixAccount(context: Context) {
         return item.optJSONArray("value") ?: throw QookixServiceError("invalid_response")
     }
 
+    suspend fun bindMinecraft(name: String, uuid: String) = withSession {
+        val data = authorized("/me/minecraft/bind", JSONObject().put("name", name).put("uuid", uuid), "POST")
+        val user = data.optJSONObject("user") ?: throw QookixServiceError("invalid_response")
+        update(requireSession().copy(user = user))
+    }
+
+    suspend fun unbindMinecraft() = withSession {
+        val data = authorized("/me/minecraft/bind", null, "DELETE")
+        val user = data.optJSONObject("user") ?: throw QookixServiceError("invalid_response")
+        update(requireSession().copy(user = user))
+    }
+
+    /** 上传启动器图形/操作偏好快照（键值来自 Pojav 偏好导出）。 */
+    suspend fun pushPreferences(snapshot: JSONObject) = withSession {
+        authorized("/me/settings", JSONObject().put("key", "pojav_prefs").put("value", snapshot), "PUT")
+    }
+
+    /** 拉取云端偏好快照；从未上传过时返回 null。 */
+    suspend fun pullPreferences(): JSONObject? = withSession {
+        val data = authorized("/me/settings?key=pojav_prefs")
+        val items = data.optJSONArray("items") ?: return@withSession null
+        if (items.length() == 0) return@withSession null
+        val item = items.optJSONObject(0) ?: return@withSession null
+        if (item.isNull("value")) null else item.optJSONObject("value")
+    }
+
     suspend fun logout() = withSession {
         val token = session?.accessToken
         update(null)
@@ -173,12 +229,15 @@ internal class QookixAccount(context: Context) {
             val room = rooms.optJSONObject(index) ?: return@mapNotNull null
             val code = room.optText("code").orEmpty()
             val id = room.optText("id").orEmpty()
-            if (room.optString("status") != "active" || id.isBlank() || code.isBlank()) return@mapNotNull null
-            val owner = room.optJSONObject("owner")
+            if (id.isBlank() || code.isBlank()) return@mapNotNull null
             QookixFriendRoom(
-                id, code, room.optText("title").orEmpty(),
-                owner?.optText("nickname").orEmpty().ifBlank { owner?.optText("username").orEmpty() },
-                room.optText("game_version").orEmpty(),
+                id, code,
+                room.optText("name").orEmpty(),
+                room.optText("owner").orEmpty(),
+                room.optText("version").orEmpty(),
+                room.optInt("players", 1),
+                room.optInt("max_players", 8),
+                room.optText("motd").orEmpty(),
             )
         }
         QookixFriendRooms(active, rooms.length() >= ROOM_PAGE_SIZE)
@@ -294,13 +353,13 @@ internal class QookixAccount(context: Context) {
         try {
             if (body != null) connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val status = connection.responseCode
-            if (status == 429) throw QookixServiceError("rate_limited", status)
             val ok = status in 200..299
             val stream = if (ok) connection.inputStream else connection.errorStream
             val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
             val response = text?.let { runCatching { JSONObject(it) }.getOrNull() }
             if (ok && response?.optBoolean("ok") == true) return response.optJSONObject("data") ?: JSONObject()
-            val code = response?.optJSONObject("error")?.optText("code") ?: "invalid_response"
+            val code = response?.optJSONObject("error")?.optText("code")
+                ?: if (status == 429) "rate_limited" else "invalid_response"
             throw QookixServiceError(code, status)
         } catch (error: QookixServiceError) {
             throw error
@@ -314,7 +373,7 @@ internal class QookixAccount(context: Context) {
     private fun now() = System.currentTimeMillis() / 1000
 
     private companion object {
-        const val BASE = "https://service.qookix.cn"
+        const val BASE = CCL_ACCOUNT_BASE
         const val ROOM_PAGE_SIZE = 20
         val INVALID_TOKENS = setOf("token_revoked", "token_reused", "invalid_token", "unauthorized")
     }

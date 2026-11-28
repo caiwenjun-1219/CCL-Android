@@ -207,7 +207,7 @@ class JvmInstallService : Service() {
             Notification.Builder(this)
         }
         return builder
-            .setContentTitle("QookiX")
+            .setContentTitle("CCL")
             .setContentText(text)
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setOngoing(true)

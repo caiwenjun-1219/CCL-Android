@@ -492,7 +492,7 @@ class TerracottaTunnelService : Service() {
                                 val port = query["port"]?.toIntOrNull()
                                 if (port == null) "{\"ok\":false,\"error\":\"缺少端口\"}"
                                 else {
-                                    startAdvertise(port, query["name"]?.takeIf { it.isNotBlank() } ?: "QookiX Server")
+                                    startAdvertise(port, query["name"]?.takeIf { it.isNotBlank() } ?: "CCL Server")
                                     "{\"ok\":true,\"advertising\":$port}"
                                 }
                             }

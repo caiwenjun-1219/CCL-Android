@@ -45,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zhayi.qookix.R
+import com.zhayi.qookix.compose.ComposeMainActivity
 import com.zhayi.qookix.compose.theme.QkSpacing
 import com.zhayi.qookix.compose.ui.QkTabRow
 import com.zhayi.qookix.compose.ui.QkTabContent
@@ -123,7 +124,11 @@ internal fun QookixAccountSettings(account: QookixAccount, favorites: ContentFav
                             when (page) {
                                 0 -> QookixProfilePane(account, profile, profileRefresh, actions)
                                 1 -> QookixSecurityPane(account, actions)
-                                2 -> QookixSyncPane(account, favorites, actions)
+                                2 -> {
+                                    QookixSyncPane(account, favorites, actions)
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    QookixPreferencePane(account, actions)
+                                }
                             }
                         }
                     }
@@ -283,6 +288,65 @@ private fun QookixSyncPane(account: QookixAccount, favorites: ContentFavorites, 
         }
     }
 }
+
+@Composable
+private fun QookixPreferencePane(account: QookixAccount, actions: QookixActions) {
+    val context = LocalContext.current
+    Text(stringResource(R.string.qookix_prefs_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(horizontalArrangement = Arrangement.spacedBy(QkSpacing.sm)) {
+        Button(
+            enabled = !actions.busy,
+            onClick = {
+                actions.run(R.string.qookix_prefs_uploaded) {
+                    val activity = context as? ComposeMainActivity
+                        ?: throw IllegalStateException("prefs_unavailable")
+                    val snapshot = org.json.JSONObject()
+                    // renderer 等由宿主导出；defaultCtrl 是机器路径、ram 各机不同，都不同步
+                    activity.readPojavPrefs()?.let { raw ->
+                        val base = org.json.JSONObject(raw)
+                        base.remove("defaultCtrl")
+                        base.remove("ram")
+                        base.keys().forEach { key -> snapshot.put(key, base.get(key)) }
+                    }
+                    val prefs = context.getSharedPreferences("launcher_preferences", Context.MODE_PRIVATE)
+                    PREF_INT_KEYS.forEach { key ->
+                        if (prefs.contains(key)) snapshot.put(key, prefs.getInt(key, 0))
+                    }
+                    PREF_BOOL_KEYS.forEach { key ->
+                        if (prefs.contains(key)) snapshot.put(key, prefs.getBoolean(key, false))
+                    }
+                    account.pushPreferences(snapshot)
+                }
+            },
+        ) { Text(stringResource(R.string.qookix_prefs_upload)) }
+        OutlinedButton(
+            enabled = !actions.busy,
+            onClick = {
+                actions.run {
+                    val cloud = account.pullPreferences()
+                    if (cloud == null) {
+                        actions.message = context.getString(R.string.qookix_prefs_empty)
+                        return@run
+                    }
+                    val activity = context as? ComposeMainActivity ?: return@run
+                    activity.writePojavPrefs(cloud.toString())
+                    actions.message = context.getString(R.string.qookix_prefs_downloaded)
+                }
+            },
+        ) { Text(stringResource(R.string.qookix_prefs_download)) }
+    }
+}
+
+private val PREF_INT_KEYS = listOf(
+    "buttonscale", "mousescale", "mousespeed", "timeLongPressTrigger",
+    "resolutionRatio", "gyroSensitivity", "gamepad_deadzone_scale",
+)
+
+private val PREF_BOOL_KEYS = listOf(
+    "ignoreNotch", "disableGestures", "disableDoubleTap", "mouse_start",
+    "alternate_surface", "enableGyro", "gyroInvertX", "gyroInvertY",
+    "buttonAllCaps", "sustained_performance",
+)
 
 @Composable
 internal fun QookixSettingRow(@StringRes title: Int, description: String, action: @Composable () -> Unit = {}) {
