@@ -39,12 +39,23 @@ fun parseAnnouncements(json: String): List<AnnouncementUi> {
                 title = title,
                 body = o.optText("body").orEmpty().trim(),
                 level = o.optText("level")?.trim().orEmpty().ifBlank { "info" },
-                url = o.optText("url").orEmpty().trim(),
+                url = normalizeUrl(o.optText("url").orEmpty()),
             )
         }.distinctBy { it.id }
     } catch (_: Exception) {
         emptyList()
     }
+}
+
+/**
+ * 云控里填的外链常常不带协议（例如 `ccl.caiwenjun.top`）。
+ * `Uri.parse` 会把这种字符串当成没有 scheme 的地址，Intent 直接抛
+ * ActivityNotFoundException —— 用户看到的就是「点了没反应 / 打不开链接」。
+ */
+private fun normalizeUrl(raw: String): String {
+    val url = raw.trim()
+    if (url.isEmpty()) return ""
+    return if (Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:").containsMatchIn(url)) url else "https://$url"
 }
 
 /**
