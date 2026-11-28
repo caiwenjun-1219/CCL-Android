@@ -129,16 +129,7 @@ fun HomePage(
                     .padding(QkSpacing.lg),
             ) {
                 // 云控公告置顶：运营消息（维护 / 版本提醒）比「最近实例」更需要第一眼看到
-                if (state.announcements.isNotEmpty()) {
-                    state.announcements.forEach { a ->
-                        AnnouncementCard(
-                            item = a,
-                            onOpen = { onOpenAnnouncement(a) },
-                            onDismiss = { onDismissAnnouncement(a.id) },
-                        )
-                        Spacer(Modifier.height(QkSpacing.sm))
-                    }
-                }
+                AnnouncementSection(state.announcements, onOpenAnnouncement, onDismissAnnouncement)
                 QkAppear(scope = "home", index = 0) {
                     CurrentInstanceCard(
                         inst = state.current,
@@ -224,17 +215,8 @@ fun HomePage(
                 .padding(QkSpacing.md),
         ) {
             // 窄屏同样置顶（与宽屏共用同一个卡片实现）
-            if (state.announcements.isNotEmpty()) {
-                state.announcements.forEach { a ->
-                    AnnouncementCard(
-                        item = a,
-                        onOpen = { onOpenAnnouncement(a) },
-                        onDismiss = { onDismissAnnouncement(a.id) },
-                    )
-                    Spacer(Modifier.height(QkSpacing.sm))
-                }
-                Spacer(Modifier.height(QkSpacing.xxs))
-            }
+            AnnouncementSection(state.announcements, onOpenAnnouncement, onDismissAnnouncement)
+            Spacer(Modifier.height(QkSpacing.xxs))
             QkAppear(scope = "home", index = 0) {
                 CurrentInstanceCard(
                     inst = state.current,
@@ -305,192 +287,6 @@ private fun HomeSecondaryContent(
         SectionTitle(stringResource(R.string.home_playtime))
         PlaytimeCard(state.playtimeSeconds)
     }
-}
-
-/**
- * 云控公告卡片。
- *
- * 三条视觉规则：
- *   - 左侧 4dp 色条 + 图标表达级别（info 主色 / warn 次色 / critical 错误色），
- *     不靠文案区分，避免「重要」两个字被用户当普通文字略过
- *   - 正文最多 3 行，长公告靠「查看详情」跳外链，不在首页铺开
- *   - 右上角关闭只影响本机展示（云端公告仍然有效），下次拉取也不会再弹同 id
- */
-@Composable
-private fun AnnouncementCard(
-    item: AnnouncementUi,
-    onOpen: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val critical = item.level == "critical"
-    val warn = item.level == "warn"
-    val container = when {
-        critical -> scheme.errorContainer
-        warn -> scheme.secondaryContainer
-        else -> scheme.primaryContainer
-    }
-    val onContainer = when {
-        critical -> scheme.onErrorContainer
-        warn -> scheme.onSecondaryContainer
-        else -> scheme.onPrimaryContainer
-    }
-    val accent = when {
-        critical -> scheme.error
-        warn -> scheme.secondary
-        else -> scheme.primary
-    }
-    val icon = when {
-        critical -> Icons.Filled.Error
-        warn -> Icons.Filled.Warning
-        else -> Icons.Filled.Info
-    }
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = container,
-    ) {
-        Row(modifier = Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
-            Box(
-                modifier = Modifier
-                    .width(4.dp)
-                    .fillMaxHeight()
-                    .background(accent),
-            )
-            Column(
-                modifier = Modifier.padding(
-                    start = QkSpacing.md,
-                    end = QkSpacing.xxs,
-                    top = QkSpacing.xs,
-                    bottom = QkSpacing.xs,
-                ),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = item.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Medium,
-                        color = onContainer,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                        Icon(
-                            Icons.Filled.Close,
-                            contentDescription = stringResource(R.string.common_close),
-                            tint = onContainer.copy(alpha = 0.7f),
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                }
-                if (item.body.isNotBlank()) {
-                    Text(
-                        text = item.body,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = onContainer.copy(alpha = 0.85f),
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(end = QkSpacing.sm),
-                    )
-                }
-                if (item.url.isNotBlank()) {
-                    TextButton(
-                        onClick = onOpen,
-                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.announcement_detail),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = accent,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * 启动公告弹窗：每条公告在本次进程里只弹一次，关掉即记为本机已读。
- *
- * 与 [AnnouncementCard] 用同一套级别配色，避免「卡片是红的、弹窗是蓝的」。
- * 正文可滚动 —— 公告可能很长，截断成 3 行会让用户看不到重点。
- */
-@Composable
-fun AnnouncementDialog(
-    item: AnnouncementUi,
-    onOpen: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val critical = item.level == "critical"
-    val warn = item.level == "warn"
-    val container = when {
-        critical -> scheme.errorContainer
-        warn -> scheme.secondaryContainer
-        else -> scheme.primaryContainer
-    }
-    val onContainer = when {
-        critical -> scheme.onErrorContainer
-        warn -> scheme.onSecondaryContainer
-        else -> scheme.onPrimaryContainer
-    }
-    val accent = when {
-        critical -> scheme.error
-        warn -> scheme.secondary
-        else -> scheme.primary
-    }
-    val icon = when {
-        critical -> Icons.Filled.Error
-        warn -> Icons.Filled.Warning
-        else -> Icons.Filled.Info
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(icon, contentDescription = null, tint = accent) },
-        title = {
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier
-                    .heightIn(max = 320.dp)
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                Text(
-                    text = item.body.ifBlank { stringResource(R.string.announcement_popup_empty) },
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.announcement_popup_ok), color = accent)
-            }
-        },
-        dismissButton = if (item.url.isNotBlank()) {
-            {
-                TextButton(onClick = onOpen) {
-                    Text(stringResource(R.string.announcement_detail), color = accent)
-                }
-            }
-        } else {
-            null
-        },
-        containerColor = container,
-        iconContentColor = accent,
-        titleContentColor = onContainer,
-        textContentColor = onContainer.copy(alpha = 0.85f),
-    )
 }
 
 /** 首页游玩统计卡（总时长）。 */
